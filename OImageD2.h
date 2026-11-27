@@ -75,7 +75,7 @@ namespace RePag
 				HRESULT __vectorcall FileSaveAs(void);
 				HRESULT __vectorcall FileSave(void);
 				HRESULT __vectorcall Load(void);
-				VMBLOCK __vectorcall Read(_Out_ VMBLOCK& vbImage, _Out_ unsigned long& ulBytes);
+				VMBLOCK __vectorcall Read(_Out_ VMBLOCK& vbImage, _Out_ unsigned long& ulBytes, _Out_ COStringA& asFileSuffix);
 				HRESULT __vectorcall Write(_In_ VMBLOCK vbImage, _In_ unsigned long ulBytes);
 				void __vectorcall Delete(void);
 				bool __vectorcall Changed(void);

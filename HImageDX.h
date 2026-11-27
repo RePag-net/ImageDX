@@ -43,6 +43,3 @@ using namespace RePag::DirectX;
 
 extern IWICImagingFactory* ifWICImageFactory;
 extern char pcRePag_Image[];
-extern char pcRePag_ImageBox[];
-
-__declspec(dllexport) void __vectorcall CODEC(_In_ HWND hWnd);

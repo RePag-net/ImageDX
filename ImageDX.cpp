@@ -32,7 +32,6 @@ using namespace RePag::DirectX;
 HKEY hSchlussel; DWORD dwBytes = 4;
 //---------------------------------------------------------------------------
 char pcRePag_Image[] = "RePag_Image";
-char pcRePag_ImageBox[] = "RePag_ImageBox";
 
 IWICImagingFactory* ifWICImageFactory = nullptr;
 
@@ -53,15 +52,7 @@ void __vectorcall RegisterClassName(void)
 
   wndKlasse.lpszClassName = pcRePag_Image;
   wndKlasse.lpfnWndProc = WndProc_Image;
-  //wndKlasse.style |= CS_HREDRAW | CS_VREDRAW;
   RegisterClassEx(&wndKlasse);
-  wndKlasse.style = CS_OWNDC;
-
-  wndKlasse.lpszClassName = pcRePag_ImageBox;
-  //wndKlasse.lpfnWndProc = WndProc_ImageBox;
-  wndKlasse.style |= CS_HREDRAW | CS_VREDRAW;
-  RegisterClassEx(&wndKlasse);
-  wndKlasse.style = CS_OWNDC;
 
   CoCreateInstance(CLSID_WICImagingFactory, NULL, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&ifWICImageFactory));
 }
@@ -71,6 +62,5 @@ void __vectorcall UnRegisterClassName(void)
   HINSTANCE hInstance = GetModuleHandle(NULL);
 
   UnregisterClass(pcRePag_Image, hInstance);
-  UnregisterClass(pcRePag_ImageBox, hInstance);
 }
 //---------------------------------------------------------------------------

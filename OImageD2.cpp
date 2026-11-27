@@ -126,10 +126,10 @@ void __vectorcall RePag::DirectX::COImage::COImageV(_In_ VMEMORY vmMemory, _In_z
 	fRotation = 0.0f;
 
 	hMenu = CreatePopupMenu();
-	AppendMenu(hMenu, MF_STRING, IDM_DATEI_OFFNEN, "Open Image		Strg+O");
+	AppendMenu(hMenu, MF_STRING, IDM_DATEI_OFFNEN, "Open Image		Ctrl+O");
 	AppendMenu(hMenu, MF_STRING, IDM_DATEI_SPEICHERNUNTER, "Save Image As...");
-	AppendMenu(hMenu, MF_STRING, IDM_DATEI_SPEICHERN, "Save Image		Strg+S");
-	AppendMenu(hMenu, MF_STRING, IDM_DATEI_ENTFERNEN, "Delete Image		Strg+Umsch+Entf");
+	AppendMenu(hMenu, MF_STRING, IDM_DATEI_SPEICHERN, "Save Image		Ctrl+S");
+	AppendMenu(hMenu, MF_STRING, IDM_DATEI_ENTFERNEN, "Delete Image		Ctrl+Shift+Del");
 
 	AppendMenu(hMenu, MF_SEPARATOR, NULL, NULL);
 
@@ -215,11 +215,15 @@ void __vectorcall RePag::DirectX::COImage::OnPaint(void)
 //-------------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::COImage::WM_InitPaint(void)
 {
-	if(crfBackground.a == 0.0f) crfBackground.a = 1.0f;
+	ThreadSafe_Begin();
+	if(!bInitPaint){ bInitPaint = true;
+		if(crfBackground.a == 0.0f) crfBackground.a = 1.0f;
 
-	ifD2D1Context6->CreateSolidColorBrush(crfText, &ifTextColor);
-	OnRender();
-	ifDXGISwapChain4->Present1(0, NULL, &dxgiPresent);
+		ifD2D1Context6->CreateSolidColorBrush(crfText, &ifTextColor);
+		OnRender();
+		ifDXGISwapChain4->Present1(0, NULL, &dxgiPresent);
+	}
+	ThreadSafe_End();
 }
 //-------------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::COImage::WM_Size(_In_ LPARAM lParam)
@@ -228,6 +232,7 @@ void __vectorcall RePag::DirectX::COImage::WM_Size(_In_ LPARAM lParam)
 	if(lHeight != HIWORD(lParam) || lWidth != LOWORD(lParam)){
 		lHeight = HIWORD(lParam); lWidth = LOWORD(lParam);
 		CreateWindowSizeDependentResources();
+		if(!bInitPaint) SendMessage(hWndElement, WM_INITPAINT, NULL, NULL);
 
 		OnRender();
 		ifDXGISwapChain4->Present1(1, NULL, &dxgiPresent);
@@ -361,8 +366,8 @@ HRESULT __vectorcall RePag::DirectX::COImage::FileSaveAs(void)
 	if(FAILED(hr = ifFileDialog->GetResult(&psiResult))) goto End;
 	if(FAILED(hr = psiResult->GetDisplayName(SIGDN_FILESYSPATH, &pszFilePath))) goto End;
 
-	size_t szTest; char cFilePath[MAX_PATH];
-	if(!wcstombs_s(&szTest, cFilePath, MAX_PATH, pszFilePath, MAX_PATH)){
+	size_t szConvered; char cFilePath[MAX_PATH];
+	if(!wcstombs_s(&szConvered, cFilePath, MAX_PATH, pszFilePath, MAX_PATH)){
 		HANDLE hDatei = CreateFile(cFilePath, GENERIC_WRITE, NULL, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
 		if(hDatei == INVALID_HANDLE_VALUE) MessageBox(hWndElement, pcErrorSavingText, pcErrorSavingFile, MB_ICONHAND);
 		else{
@@ -405,11 +410,16 @@ End:
 	return hr;
 }
 //-------------------------------------------------------------------------------------------------------------------------------------------
-VMBLOCK __vectorcall RePag::DirectX::COImage::Read(_Out_ VMBLOCK& vbImage, _Out_ unsigned long& ulBytes)
+VMBLOCK __vectorcall RePag::DirectX::COImage::Read(_Out_ VMBLOCK& vbImage, _Out_ unsigned long& ulBytes, _Out_ COStringA& asFileSuffix)
 {
 	ulBytes = stImage.ulBytes;
 	vbImage = VMBlock(stImage.ulBytes);
   MemCopy(vbImage, stImage.vbImage, stImage.ulBytes);
+	if(stImage.guidContainerFormat == GUID_ContainerFormatBmp) asFileSuffix = "bmp";
+	else if(stImage.guidContainerFormat == GUID_ContainerFormatGif) asFileSuffix = "gif";
+	else if(stImage.guidContainerFormat == GUID_ContainerFormatJpeg) asFileSuffix = "jpg";
+	else if(stImage.guidContainerFormat == GUID_ContainerFormatTiff) asFileSuffix = "tif";
+	else if(stImage.guidContainerFormat == GUID_ContainerFormatPng) asFileSuffix = "png";
 	return vbImage;
 }
 //-------------------------------------------------------------------------------------------------------------------------------------------
